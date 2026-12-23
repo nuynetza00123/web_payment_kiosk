@@ -1,11 +1,11 @@
 <template>
   <v-app>
     <!-- <NavBar/> -->
-    <v-content>
+    <v-main>
       <div>
         <router-view></router-view>
       </div>
-    </v-content>
+    </v-main>
   </v-app>
 </template>
 

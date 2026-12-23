@@ -307,13 +307,10 @@
                               style="padding-top: 0px;padding-bottom: 0px;"
                             >
                               {{
-                                DetailsReceipt.trn_Park_HH
-                                  .toString()
-                                  .padStart(2, "0") +
-                                  " : " +
+                                formatParkTime(
+                                  DetailsReceipt.trn_Park_HH,
                                   DetailsReceipt.trn_Park_MM
-                                    .toString()
-                                    .padStart(2, "0")
+                                )
                               }}
                             </v-col>
                             <v-col
@@ -584,7 +581,7 @@ export default {
       ShowReceipt: "OB",
       AlldataDetails: [],
       AlldataDetailsReceipt: [],
-      DetailsReceipt: [],
+      DetailsReceipt: {},
     };
   },
 
@@ -628,9 +625,14 @@ export default {
         .then(function(response) {
           if (response.data.status == 0) {
             self.defaultPage = false;
-            self.AlldataDetailsReceipt = response.data.data;
-            // console.log(self.AlldataDetailsReceipt);
-            self.chooseData(self.AlldataDetailsReceipt[0].trn_Log_ID_Payment);
+            self.AlldataDetailsReceipt = Array.isArray(response.data.data)
+              ? response.data.data
+              : [];
+            if (self.AlldataDetailsReceipt.length > 0) {
+              self.chooseData(
+                self.AlldataDetailsReceipt[0].trn_Log_ID_Payment
+              );
+            }
           }
           if (response.data.status == 1) {
             self.overlay = false;
@@ -648,14 +650,25 @@ export default {
     chooseData(index) {
       let self = this;
       self.Receiptmodel = index;
-      // let data = self.AlldataDetailsReceipt[index];
-      this.DetailsReceipt = self.AlldataDetailsReceipt.find(
-        (x) => x.trn_Log_ID_Payment == index
-      );
+      this.DetailsReceipt =
+        self.AlldataDetailsReceipt.find(
+          (x) => x.trn_Log_ID_Payment == index
+        ) || {};
     },
 
     numberWithCommas(x) {
+      if (x === null || x === undefined) return "0";
       return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    },
+
+    formatParkTime(hours, minutes) {
+      const hh =
+        hours === null || hours === undefined ? "00" : String(hours).padStart(2, "0");
+      const mm =
+        minutes === null || minutes === undefined
+          ? "00"
+          : String(minutes).padStart(2, "0");
+      return `${hh} : ${mm}`;
     },
 
     print() {
